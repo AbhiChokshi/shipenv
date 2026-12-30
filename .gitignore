@@ -1,0 +1,4 @@
+node_modules/
+*.vsix
+releases/
+.DS_Store

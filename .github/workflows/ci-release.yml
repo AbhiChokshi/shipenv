@@ -1,0 +1,113 @@
+name: CI & Auto-Publish Extension
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-vsix:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      ext_id: ${{ steps.meta.outputs.ext_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: meta
+        run: |
+          node -e "
+            const p = require('./package.json');
+            const fs = require('fs');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + p.version + '\n');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'ext_id=' + p.publisher + '.' + p.name + '\n');
+          "
+      - name: Syntax checks
+        run: |
+          node --check extension.js
+          node --check src/detector.js
+          node --check src/planner.js
+          node --check src/guardrails.js
+          node --check src/baker.js
+      - name: Run unit tests
+        run: npm test
+      - name: Package VSIX
+        run: npx --yes @vscode/vsce package --no-dependencies
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shipenv-vsix
+          path: "*.vsix"
+          retention-days: 30
+
+  release:
+    needs: build-vsix
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VER: ${{ needs.build-vsix.outputs.version }}
+      EXT_ID: ${{ needs.build-vsix.outputs.ext_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: shipenv-vsix
+          path: dist
+      - name: Check existing GitHub tag
+        id: tag_check
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VER}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish GitHub Release
+        if: steps.tag_check.outputs.exists != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.vsix
+          generate_release_notes: true
+      - name: Publish to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          PUB_VER=$(npx --yes @vscode/vsce show "$EXT_ID" --json 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).versions?.[0]?.version||'')}catch{}})" || true)
+          if [ "$PUB_VER" = "$VER" ]; then
+            echo "VS Code Marketplace already has ${EXT_ID}@${VER}; skipping."
+          elif [ -n "${VSCE_PAT:-}" ]; then
+            npx --yes @vscode/vsce publish --packagePath dist/*.vsix -p "$VSCE_PAT"
+          else
+            npx --yes @vscode/vsce publish --oidc --packagePath dist/*.vsix
+          fi
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          NAME="${EXT_ID#*.}"
+          PUB="${EXT_ID%%.*}"
+          if curl -fsS "https://open-vsx.org/api/${PUB}/${NAME}/${VER}" >/dev/null 2>&1; then
+            echo "Open VSX already has ${EXT_ID}@${VER}; skipping."
+          elif [ -n "${OVSX_PAT:-}" ]; then
+            npx --yes ovsx publish dist/*.vsix -p "$OVSX_PAT"
+          else
+            npx --yes ovsx publish dist/*.vsix --trusted-publishing
+          fi

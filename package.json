@@ -1,0 +1,168 @@
+{
+  "name": "shipenv",
+  "displayName": "ShipEnv — Profile & Artifact Builder",
+  "description": "One-click environment profile switcher (dev/qa/staging/prod) and deployment artifact builder (.war, .jar, .whl, .zip, .NET publish, Go binary, Docker image) across Spring Boot (Maven/Gradle), Vite, Angular, Next.js, Python, .NET, and Go — with pre-build & post-build prod guardrail scanning, SHA-256 checksums, profile diffing, and 3 switchable UI modes (Full, Sidebar, Minimal Status Bar).",
+  "version": "0.1.5",
+  "publisher": "abofficial",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#0f172a",
+    "theme": "dark"
+  },
+  "license": "MIT",
+  "sponsor": {
+    "url": "https://github.com/sponsors/AbhiChokshi"
+  },
+  "homepage": "https://github.com/AbhiChokshi/shipenv#readme",
+  "bugs": {
+    "url": "https://github.com/AbhiChokshi/shipenv/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AbhiChokshi/shipenv.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other", "Programming Languages"],
+  "keywords": [
+    "spring-boot",
+    "profile",
+    "environment",
+    "maven",
+    "gradle",
+    "war",
+    "jar",
+    "vite",
+    "angular",
+    "nextjs",
+    "python",
+    "dotnet",
+    "go",
+    "docker",
+    "build",
+    "artifact",
+    "deployment",
+    "dev",
+    "prod",
+    "guardrails",
+    "antigravity",
+    "cursor",
+    "windsurf",
+    "kiro"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:shipEnv.treeView",
+    "onCommand:shipEnv.switchProfile",
+    "onCommand:shipEnv.buildArtifact",
+    "onCommand:shipEnv.switchUiMode",
+    "onCommand:shipEnv.scanGuardrails",
+    "onCommand:shipEnv.diffProfiles"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "shipEnv",
+          "title": "ShipEnv",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "shipEnv": [
+        {
+          "id": "shipEnv.treeView",
+          "name": "Services & Artifacts",
+          "when": "config.shipEnv.uiMode != 'minimal'"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "shipEnv.switchProfile", "title": "Switch Active Profile", "category": "ShipEnv", "icon": "$(layers)" },
+      { "command": "shipEnv.buildArtifact", "title": "Build & Package Artifact", "category": "ShipEnv", "icon": "$(package)" },
+      { "command": "shipEnv.buildAll", "title": "Build All Services", "category": "ShipEnv", "icon": "$(run-all)" },
+      { "command": "shipEnv.buildDocker", "title": "Build Docker Image", "category": "ShipEnv", "icon": "$(server-environment)" },
+      { "command": "shipEnv.scanGuardrails", "title": "Run Prod Guardrail Scan", "category": "ShipEnv", "icon": "$(shield)" },
+      { "command": "shipEnv.inspectArtifact", "title": "Inspect Built Artifact (.war/.jar/.zip/.whl)", "category": "ShipEnv", "icon": "$(search)" },
+      { "command": "shipEnv.diffProfiles", "title": "Compare Two Profiles (dev vs prod)", "category": "ShipEnv", "icon": "$(diff)" },
+      { "command": "shipEnv.selectService", "title": "Select Active Service", "category": "ShipEnv", "icon": "$(folder-library)" },
+      { "command": "shipEnv.openOutput", "title": "Reveal Artifact Folder", "category": "ShipEnv", "icon": "$(folder-opened)" },
+      { "command": "shipEnv.openLastArtifact", "title": "Open Last Built Artifact", "category": "ShipEnv", "icon": "$(file-zip)" },
+      { "command": "shipEnv.rescan", "title": "Rescan Workspace", "category": "ShipEnv", "icon": "$(refresh)" },
+      { "command": "shipEnv.initConfig", "title": "Generate shipenv.config.json", "category": "ShipEnv", "icon": "$(gear)" },
+      { "command": "shipEnv.switchUiMode", "title": "Switch UI Mode (Full / Sidebar / Minimal)", "category": "ShipEnv", "icon": "$(layout)" },
+      { "command": "shipEnv.sponsor", "title": "Sponsor on GitHub", "category": "ShipEnv", "icon": "$(heart)" },
+      { "command": "shipEnv.treeActivateProfile", "title": "Activate Profile", "category": "ShipEnv", "icon": "$(check)" },
+      { "command": "shipEnv.treeBuildService", "title": "Build Service", "category": "ShipEnv", "icon": "$(package)" },
+      { "command": "shipEnv.treeInspectArtifact", "title": "Inspect Artifact", "category": "ShipEnv", "icon": "$(search)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "shipEnv.switchProfile", "when": "view == shipEnv.treeView", "group": "navigation@1" },
+        { "command": "shipEnv.buildArtifact", "when": "view == shipEnv.treeView", "group": "navigation@2" },
+        { "command": "shipEnv.openOutput", "when": "view == shipEnv.treeView", "group": "navigation@3" },
+        { "command": "shipEnv.scanGuardrails", "when": "view == shipEnv.treeView", "group": "navigation@4" },
+        { "command": "shipEnv.rescan", "when": "view == shipEnv.treeView", "group": "navigation@5" },
+        { "command": "shipEnv.diffProfiles", "when": "view == shipEnv.treeView", "group": "1_tools@1" },
+        { "command": "shipEnv.buildAll", "when": "view == shipEnv.treeView", "group": "1_tools@2" },
+        { "command": "shipEnv.inspectArtifact", "when": "view == shipEnv.treeView", "group": "1_tools@3" },
+        { "command": "shipEnv.initConfig", "when": "view == shipEnv.treeView", "group": "2_config@1" },
+        { "command": "shipEnv.switchUiMode", "when": "view == shipEnv.treeView", "group": "2_config@2" },
+        { "command": "shipEnv.sponsor", "when": "view == shipEnv.treeView", "group": "3_support@1" }
+      ],
+      "view/item/context": [
+        { "command": "shipEnv.treeActivateProfile", "when": "view == shipEnv.treeView && viewItem == profile", "group": "inline" },
+        { "command": "shipEnv.treeBuildService", "when": "view == shipEnv.treeView && viewItem == service", "group": "inline" },
+        { "command": "shipEnv.treeInspectArtifact", "when": "view == shipEnv.treeView && viewItem == artifact", "group": "inline" }
+      ],
+      "commandPalette": [
+        { "command": "shipEnv.treeActivateProfile", "when": "false" },
+        { "command": "shipEnv.treeBuildService", "when": "false" },
+        { "command": "shipEnv.treeInspectArtifact", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "ShipEnv",
+      "properties": {
+        "shipEnv.uiMode": {
+          "type": "string",
+          "enum": ["full", "sidebar", "minimal"],
+          "default": "full",
+          "description": "UI layout mode: 'full' (Status Bar profile + build buttons + Sidebar Tree View), 'sidebar' (Status Bar profile + Sidebar Tree View), or 'minimal' (Status Bar + Command Palette only, hides Activity Bar icon)."
+        },
+        "shipEnv.outputDir": {
+          "type": "string",
+          "default": "",
+          "description": "Optional directory (absolute or workspace-relative, e.g. 'releases') to copy built artifacts with clean '<name>-<profile>-<version>-<timestamp>.<ext>' naming and a '.sha256' checksum file."
+        },
+        "shipEnv.zipFrontend": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically zip frontend dist/build/out folders after building so they are ready for deployment."
+        },
+        "shipEnv.guardrailBeforeProd": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run pre-build prod guardrail scan before packaging prod/production/live profiles and prompt if blockers are found."
+        },
+        "shipEnv.skipTestsOnBuild": {
+          "type": "boolean",
+          "default": false,
+          "description": "Pass -DskipTests (Maven) or -x test (Gradle) during quick packaging builds."
+        },
+        "shipEnv.bakeSpringProfile": {
+          "type": "boolean",
+          "default": true,
+          "description": "Temporarily bake spring.profiles.active=<profile> into src/main/resources/application.{properties,yml} during Maven/Gradle builds so the packaged .war/.jar boots with the selected profile on Tomcat/JVM — then automatically restore the original file byte-for-byte immediately after packaging."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  }
+}
