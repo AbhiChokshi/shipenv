@@ -28,6 +28,10 @@ const {
   restoreBakedProfile,
   verifyEmbeddedActiveProfile,
 } = require('./src/baker');
+const {
+  checkServiceDependencies,
+  combineInstallCommands,
+} = require('./src/deps');
 
 const SPONSOR_URL = 'https://github.com/sponsors/AbhiChokshi';
 const STATE_PROFILES = 'shipEnv.activeProfiles';
@@ -56,6 +60,7 @@ class ShipEnvController {
     this.activeServiceId = context.globalState.get(STATE_ACTIVE_SERVICE, '');
     this.history = context.globalState.get(STATE_HISTORY, []);
     this.output = vscode.window.createOutputChannel('ShipEnv');
+    this.promptedDepKeys = new Set();
     this.onDidChangeEmitter = new vscode.EventEmitter();
     this.onDidChangeTreeData = this.onDidChangeEmitter.event;
 
@@ -94,6 +99,7 @@ class ShipEnvController {
       guardrailBeforeProd: Boolean(cfg.get('guardrailBeforeProd', true)),
       skipTestsOnBuild: Boolean(cfg.get('skipTestsOnBuild', false)),
       bakeSpringProfile: Boolean(cfg.get('bakeSpringProfile', true)),
+      checkDependenciesOnLoad: Boolean(cfg.get('checkDependenciesOnLoad', true)),
     };
   }
 
@@ -119,6 +125,69 @@ class ShipEnvController {
     }
     this.updateStatusBar();
     this.onDidChangeEmitter.fire(undefined);
+    if (this.services.length && this.getConfig().checkDependenciesOnLoad) {
+      this.checkDependencies(this.services, { prompt: true, onLoad: true });
+    }
+  }
+
+  async checkDependencies(services = this.services, opts = {}) {
+    if (!services || !services.length) {
+      if (!opts.onLoad) vscode.window.showInformationMessage('ShipEnv: No buildable services detected to check.');
+      return { ok: true, missing: [] };
+    }
+    const report = checkServiceDependencies(services, { mode: opts.mode || 'artifact' });
+    if (!report.missing.length) {
+      if (!opts.onLoad) {
+        vscode.window.showInformationMessage(`ShipEnv: All required build tools are installed (${report.pkgMgr.label}).`);
+      }
+      return { ok: true, missing: [] };
+    }
+
+    const depKey = report.missing.map((m) => m.toolId).sort().join(',');
+    if (opts.onLoad && this.promptedDepKeys.has(depKey)) {
+      return { ok: false, missing: report.missing, pkgMgr: report.pkgMgr };
+    }
+    if (opts.onLoad) this.promptedDepKeys.add(depKey);
+
+    const names = report.missing.map((m) => m.displayName).join(', ');
+    const combined = combineInstallCommands(report.missing, report.pkgMgr);
+    const hasCmd = Boolean(combined);
+    const sudoNote = report.missing.some((m) => m.requiresSudo)
+      ? ' The terminal will prompt for your sudo password.'
+      : '';
+    const msg = opts.onLoad
+      ? `ShipEnv: Missing required build tool(s) for this project: ${names}.${sudoNote}`
+      : `ShipEnv cannot build yet — missing required tool(s): ${names}.${sudoNote}`;
+
+    if (!opts.prompt) return { ok: false, missing: report.missing, pkgMgr: report.pkgMgr };
+
+    const actions = hasCmd
+      ? ['Install in Terminal', 'Copy Command', 'Not Now']
+      : ['Open Download Page', 'Not Now'];
+    const choice = opts.modal
+      ? await vscode.window.showWarningMessage(msg, { modal: true }, ...actions)
+      : await vscode.window.showWarningMessage(msg, ...actions);
+
+    if (choice === 'Install in Terminal' && hasCmd) {
+      const term = vscode.window.createTerminal({ name: 'ShipEnv Setup' });
+      term.show(true);
+      if (report.pkgMgr.id === 'apt' && report.missing.length > 1) {
+        term.sendText(combined, true);
+      } else {
+        for (const item of report.missing) {
+          if (item.command) term.sendText(item.command, true);
+        }
+      }
+      this.output.appendLine(`Launched ShipEnv Setup terminal for: ${names}`);
+      vscode.window.showInformationMessage('ShipEnv: Finish the install in the "ShipEnv Setup" terminal (enter password if prompted), then click Build again.');
+    } else if (choice === 'Copy Command' && hasCmd) {
+      await vscode.env.clipboard.writeText(combined);
+      vscode.window.showInformationMessage(`ShipEnv: Copied install command (${report.pkgMgr.label}).`);
+    } else if (choice === 'Open Download Page') {
+      const firstUrl = report.missing.find((m) => m.url);
+      if (firstUrl) await vscode.env.openExternal(vscode.Uri.parse(firstUrl.url));
+    }
+    return { ok: false, missing: report.missing, pkgMgr: report.pkgMgr };
   }
 
   getActiveService() {
@@ -300,6 +369,10 @@ class ShipEnvController {
           command: { command: 'shipEnv.buildAll', title: 'Build All' },
         }));
       }
+      items.push(new ShipEnvNode('Check Required Build Tools', vscode.TreeItemCollapsibleState.None, {
+        icon: 'wrench',
+        command: { command: 'shipEnv.checkDependencies', title: 'Check Dependencies' },
+      }));
       items.push(new ShipEnvNode('Switch UI Mode', vscode.TreeItemCollapsibleState.None, {
         icon: 'layout',
         description: this.getConfig().uiMode,
@@ -516,6 +589,13 @@ class ShipEnvController {
     }
     const prof = this.getActiveProfile(svc);
     const cfg = this.getConfig();
+
+    // Preflight required OS tool check (prompts user cleanly instead of crashing with ENOENT)
+    const depCheck = await this.checkDependencies([svc], { mode, prompt: true, modal: true, onLoad: false });
+    if (!depCheck.ok) {
+      this.output.appendLine(`Build paused — missing required tool(s): ${depCheck.missing.map((m) => m.toolId).join(', ')}`);
+      return false;
+    }
 
     // Pre-build prod guardrail check
     if (cfg.guardrailBeforeProd && isProdProfile(prof)) {
@@ -792,6 +872,7 @@ function activate(context) {
     vscode.commands.registerCommand('shipEnv.rescan', () => ctrl.scanWorkspace()),
     vscode.commands.registerCommand('shipEnv.initConfig', () => ctrl.initConfig()),
     vscode.commands.registerCommand('shipEnv.switchUiMode', () => ctrl.switchUiMode()),
+    vscode.commands.registerCommand('shipEnv.checkDependencies', () => ctrl.checkDependencies(ctrl.services, { prompt: true, onLoad: false })),
     vscode.commands.registerCommand('shipEnv.sponsor', () => vscode.env.openExternal(vscode.Uri.parse(SPONSOR_URL))),
     vscode.commands.registerCommand('shipEnv.treeActivateProfile', (node) => node && node.payload && ctrl.setActiveProfile(node.payload.service, node.payload.profile)),
     vscode.commands.registerCommand('shipEnv.treeBuildService', (node) => node && node.payload && ctrl.buildService(node.payload, 'artifact')),

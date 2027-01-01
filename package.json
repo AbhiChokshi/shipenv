@@ -2,7 +2,7 @@
   "name": "shipenv",
   "displayName": "ShipEnv — Profile & Artifact Builder",
   "description": "One-click environment profile switcher (dev/qa/staging/prod) and deployment artifact builder (.war, .jar, .whl, .zip, .NET publish, Go binary, Docker image) across Spring Boot (Maven/Gradle), Vite, Angular, Next.js, Python, .NET, and Go — with pre-build & post-build prod guardrail scanning, SHA-256 checksums, profile diffing, and 3 switchable UI modes (Full, Sidebar, Minimal Status Bar).",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "abofficial",
   "icon": "media/icon.png",
   "galleryBanner": {
@@ -94,6 +94,7 @@
       { "command": "shipEnv.rescan", "title": "Rescan Workspace", "category": "ShipEnv", "icon": "$(refresh)" },
       { "command": "shipEnv.initConfig", "title": "Generate shipenv.config.json", "category": "ShipEnv", "icon": "$(gear)" },
       { "command": "shipEnv.switchUiMode", "title": "Switch UI Mode (Full / Sidebar / Minimal)", "category": "ShipEnv", "icon": "$(layout)" },
+      { "command": "shipEnv.checkDependencies", "title": "Check & Install Missing Build Tools", "category": "ShipEnv", "icon": "$(wrench)" },
       { "command": "shipEnv.sponsor", "title": "Sponsor on GitHub", "category": "ShipEnv", "icon": "$(heart)" },
       { "command": "shipEnv.treeActivateProfile", "title": "Activate Profile", "category": "ShipEnv", "icon": "$(check)" },
       { "command": "shipEnv.treeBuildService", "title": "Build Service", "category": "ShipEnv", "icon": "$(package)" },
@@ -111,6 +112,7 @@
         { "command": "shipEnv.inspectArtifact", "when": "view == shipEnv.treeView", "group": "1_tools@3" },
         { "command": "shipEnv.initConfig", "when": "view == shipEnv.treeView", "group": "2_config@1" },
         { "command": "shipEnv.switchUiMode", "when": "view == shipEnv.treeView", "group": "2_config@2" },
+        { "command": "shipEnv.checkDependencies", "when": "view == shipEnv.treeView", "group": "2_config@3" },
         { "command": "shipEnv.sponsor", "when": "view == shipEnv.treeView", "group": "3_support@1" }
       ],
       "view/item/context": [
@@ -157,6 +159,11 @@
           "type": "boolean",
           "default": true,
           "description": "Temporarily bake spring.profiles.active=<profile> into src/main/resources/application.{properties,yml} during Maven/Gradle builds so the packaged .war/.jar boots with the selected profile on Tomcat/JVM — then automatically restore the original file byte-for-byte immediately after packaging."
+        },
+        "shipEnv.checkDependenciesOnLoad": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check whether tools required by detected workspace services (e.g. mvn, gradle, java, node, python build, dotnet, go, docker) are installed on load and offer an opt-in OS-specific install command (never installs silently)."
         }
       }
     }

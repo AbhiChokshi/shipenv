@@ -40,6 +40,7 @@ jobs:
           node --check src/planner.js
           node --check src/guardrails.js
           node --check src/baker.js
+          node --check src/deps.js
       - name: Run unit tests
         run: npm test
       - name: Package VSIX

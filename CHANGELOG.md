@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+- **Cross-OS Opt-In Build Tool Preflight & Installer (`src/deps.js`):** Checks **only** the tools required by detected project services (`mvn`, `gradle`, `java`, `node`/`npm`, `python` + `python -m build`, `dotnet`, `go`, `docker`, plus Linux/macOS `+x` bit on `./mvnw`/`./gradlew`) both on workspace load (once per session) and right before building — preventing cryptic `ENOENT` failures when `mvn` or another CLI is missing.
+- **Never Silent, Sudo-Safe:** Prompts the user first with **`Install in Terminal`**, **`Copy Command`**, or **`Not Now`**. Opens a visible **ShipEnv Setup** terminal so Ubuntu/Debian/Kali/Fedora/Arch users enter their `sudo` password naturally, and supports macOS (`brew`) and Windows (`winget` / `choco` / `scoop`).
+- **New Command & Setting:** Added **`ShipEnv: Check & Install Missing Build Tools`** (`shipEnv.checkDependencies`) and `shipEnv.checkDependenciesOnLoad` (default `true`).
+
 ## 0.1.5
 - **Default to Folder View Highlighting the Built Artifact:** Restored the status bar button (`$(folder-opened)`) to open the build folder (`target/`, `build/libs/`, `dist/`, etc.) with the built file highlighted instead of launching Archive Manager. Kept **`Show in Folder`**, **`Open File`**, and **`Inspect Artifact`** together on the post-build popup.
 

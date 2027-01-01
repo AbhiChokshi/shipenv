@@ -246,3 +246,69 @@ test('baker temporarily bakes spring.profiles.active for properties & yaml, veri
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('deps detects missing mvn/java across apt/brew/winget, handles wrapper +x bit, and deduplicates apt update', () => {
+  const { detectPackageManager, checkServiceDependencies, combineInstallCommands } = require('../src/deps.js');
+
+  const aptPm = detectPackageManager({ platform: 'linux', commandExists: (c) => c === 'apt-get' });
+  assert.equal(aptPm.id, 'apt');
+  const brewPm = detectPackageManager({ platform: 'darwin', commandExists: (c) => c === 'brew' });
+  assert.equal(brewPm.id, 'brew');
+  assert.equal(brewPm.requiresSudo, false);
+  const winPm = detectPackageManager({ platform: 'win32', commandExists: (c) => c === 'winget' });
+  assert.equal(winPm.id, 'winget');
+  assert.equal(winPm.requiresSudo, false);
+
+  const springNoWrapper = [{ name: 'api', type: 'maven', dir: '/tmp/api', hasWrapper: false }];
+  const resUbuntu = checkServiceDependencies(springNoWrapper, {
+    platform: 'linux',
+    commandExists: (c) => c === 'apt-get', // neither java nor mvn installed
+  });
+  assert.equal(resUbuntu.missing.length, 2);
+  const combined = combineInstallCommands(resUbuntu.missing, resUbuntu.pkgMgr);
+  assert.ok(combined.includes('apt-get install -y default-jdk maven') || combined.includes('maven default-jdk'));
+  assert.equal((combined.match(/apt-get update/g) || []).length, 1);
+
+  const resWin = checkServiceDependencies([{ name: 'api', type: 'maven', dir: 'C:\\api', hasWrapper: false }], {
+    platform: 'win32',
+    commandExists: (c) => c === 'winget' || c === 'java',
+  });
+  assert.equal(resWin.missing.length, 1);
+  assert.equal(resWin.missing[0].toolId, 'mvn');
+  assert.ok(resWin.missing[0].command.includes('Apache.Maven'));
+  assert.equal(resWin.missing[0].requiresSudo, false);
+
+  const resMac = checkServiceDependencies([{ name: 'web', type: 'go', dir: '/tmp/web' }], {
+    platform: 'darwin',
+    commandExists: (c) => c === 'brew',
+  });
+  assert.equal(resMac.missing.length, 1);
+  assert.equal(resMac.missing[0].command, 'brew install go');
+
+  const resPy = checkServiceDependencies([{ name: 'worker', type: 'python', dir: '/tmp/w' }], {
+    platform: 'linux',
+    commandExists: (c) => c === 'python3' || c === 'apt-get',
+    pythonHasBuild: () => false,
+  });
+  assert.equal(resPy.missing.length, 1);
+  assert.equal(resPy.missing[0].toolId, 'py-build');
+  assert.ok(resPy.missing[0].command.includes('pip install --user build'));
+
+  // Non-executable ./mvnw detected on Linux
+  if (process.platform !== 'win32') {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shipenv-wrap-'));
+    try {
+      const mvnw = path.join(tmp, 'mvnw');
+      fs.writeFileSync(mvnw, '#!/bin/sh\nexit 0\n', { mode: 0o644 });
+      const resWrap = checkServiceDependencies([{ name: 'api', type: 'maven', dir: tmp, hasWrapper: true }], {
+        platform: 'linux',
+        commandExists: () => true,
+      });
+      assert.equal(resWrap.missing.length, 1);
+      assert.equal(resWrap.missing[0].toolId, 'mvnw-exec');
+      assert.ok(resWrap.missing[0].command.includes('chmod +x'));
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
