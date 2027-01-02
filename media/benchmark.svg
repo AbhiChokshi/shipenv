@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="498" viewBox="0 0 820 498" role="img" aria-label="Same WAR build. ShipEnv catches leaks in &lt;1 ms.">
+  <defs>
+    <linearGradient id="g-shipenv" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <radialGradient id="glow-g-shipenv" cx="85%" cy="10%" r="55%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0e141b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="818.5" height="496.5" rx="16" fill="#0e141b" stroke="#223142" stroke-width="1.5"/>
+  <rect x="1" y="1" width="818" height="496" rx="16" fill="url(#glow-g-shipenv)"/>
+
+  <!-- Eyebrow -->
+  <text x="36" y="42" fill="#8b93a6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600" letter-spacing="1.4">BENCHMARK · SANDBOX SPRING MAVEN · 5 RUNS</text>
+
+  <!-- Headline -->
+  <text x="36" y="80" fill="#f3f5f9" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="25" font-weight="800">Same WAR build. <tspan fill="url(#g-shipenv)">ShipEnv</tspan> catches leaks in &lt;1 ms.</text>
+  <line x1="36" y1="106" x2="784" y2="106" stroke="#223142" stroke-width="1"/>
+  <text x="240" y="130" fill="#6f7788" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="0.8">BASELINE VS MEASURED RESULT</text>
+
+  <!-- Row: Prod config leaks caught -->
+  <text x="36" y="168" fill="#e6e9f0" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="600">Prod config leaks caught</text>
+  <text x="36" y="184" fill="#7f8796" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">dev_db / show-sql / DEBUG</text>
+  <rect x="240" y="150" width="390" height="15" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="150" width="4" height="15" rx="4" fill="#525663"/>
+  <text x="254" y="162" fill="#9aa1b0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">0/3 caught</text>
+  <rect x="240" y="171" width="390" height="17" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="171" width="390" height="17" rx="4" fill="url(#g-shipenv)"/>
+  <text x="640" y="184" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">3/3 caught · +100%</text>
+  <!-- Row: Missing OS tools caught -->
+  <text x="36" y="230" fill="#e6e9f0" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="600">Missing OS tools caught</text>
+  <text x="36" y="246" fill="#7f8796" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Ubuntu w/o java &amp; mvn</text>
+  <rect x="240" y="212" width="390" height="15" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="212" width="4" height="15" rx="4" fill="#525663"/>
+  <text x="254" y="224" fill="#9aa1b0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">ENOENT crash</text>
+  <rect x="240" y="233" width="390" height="17" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="233" width="390" height="17" rx="4" fill="url(#g-shipenv)"/>
+  <text x="640" y="246" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">2/2 prompted</text>
+  <!-- Row: Bad config warnings -->
+  <text x="36" y="292" fill="#e6e9f0" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="600">Bad config warnings</text>
+  <text x="36" y="308" fill="#7f8796" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">shipenv.config.json v0.1.6→7</text>
+  <rect x="240" y="274" width="390" height="15" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="274" width="4" height="15" rx="4" fill="#525663"/>
+  <text x="254" y="286" fill="#9aa1b0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">0 warned</text>
+  <rect x="240" y="295" width="390" height="17" rx="4" fill="#1e222b" opacity="0.65"/>
+  <rect x="240" y="295" width="390" height="17" rx="4" fill="url(#g-shipenv)"/>
+  <text x="640" y="308" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">2 warned · +100%</text>
+
+  <!-- Legend -->
+  <rect x="36" y="352" width="11" height="11" rx="3" fill="#525663"/>
+  <text x="53" y="361" fill="#9aa1b0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5">No extension / v0.1.6</text>
+  <rect x="260" y="352" width="11" height="11" rx="3" fill="url(#g-shipenv)"/>
+  <text x="277" y="361" fill="#e6e9f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="600">ShipEnv v0.1.7</text>
+
+  <rect x="36" y="390" width="238" height="56" rx="10" fill="#161a23" stroke="#223142" stroke-width="1"/>
+  <text x="52" y="416" fill="url(#g-shipenv)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">0.08 ms</text>
+  <text x="52" y="434" fill="#8f96a6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">bake &amp; scan median</text>
+  <rect x="290" y="390" width="238" height="56" rx="10" fill="#161a23" stroke="#223142" stroke-width="1"/>
+  <text x="306" y="416" fill="url(#g-shipenv)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">0.03 ms</text>
+  <text x="306" y="434" fill="#8f96a6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">OS preflight median</text>
+  <rect x="544" y="390" width="238" height="56" rx="10" fill="#161a23" stroke="#223142" stroke-width="1"/>
+  <text x="560" y="416" fill="url(#g-shipenv)" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">PROD</text>
+  <text x="560" y="434" fill="#8f96a6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">profile baked (was dev)</text>
+
+  <!-- Methodology footnote -->
+  <text x="36" y="476" fill="#747b8c" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Temp Spring Maven fixture, 5-run median, Node v24.22.1. Opt-in terminal installer never runs sudo silently.</text>
+</svg>

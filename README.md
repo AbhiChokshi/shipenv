@@ -16,6 +16,11 @@
 
 ---
 
+
+## Benchmarks
+
+![ShipEnv Sandbox Benchmark Comparison](media/benchmark.svg)
+
 ## Core Features
 
 - **3 Switchable UI Modes (`ShipEnv: Switch UI Mode`):**
