@@ -19,7 +19,7 @@
 
 ## Benchmarks
 
-![ShipEnv Sandbox Benchmark Comparison](media/benchmark.svg)
+![ShipEnv Sandbox Benchmark Comparison](media/benchmark.png)
 
 ## Core Features
 
