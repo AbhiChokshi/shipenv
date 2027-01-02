@@ -2,7 +2,7 @@
   "name": "shipenv",
   "displayName": "ShipEnv — Profile & Artifact Builder",
   "description": "One-click environment profile switcher (dev/qa/staging/prod) and deployment artifact builder (.war, .jar, .whl, .zip, .NET publish, Go binary, Docker image) across Spring Boot (Maven/Gradle), Vite, Angular, Next.js, Python, .NET, and Go — with pre-build & post-build prod guardrail scanning, SHA-256 checksums, profile diffing, and 3 switchable UI modes (Full, Sidebar, Minimal Status Bar).",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "publisher": "abofficial",
   "icon": "media/icon.png",
   "galleryBanner": {

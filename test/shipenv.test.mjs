@@ -312,3 +312,20 @@ test('deps detects missing mvn/java across apt/brew/winget, handles wrapper +x b
     }
   }
 });
+
+test('loadRepoConfig validates keys, sanitizes profiles, and flags bad JSON', () => {
+  const { loadRepoConfig } = require('../src/detector.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shipenv-cfg-'));
+  try {
+    fs.writeFileSync(path.join(tmp, 'shipenv.config.json'), JSON.stringify({ profiles: ['dev', 'prod;rm -rf /'], unknownKey: true }));
+    const cfg = loadRepoConfig(tmp);
+    assert.deepEqual(cfg.profiles, ['dev']);
+    assert.equal(cfg._warnings.length, 2);
+
+    fs.writeFileSync(path.join(tmp, 'shipenv.config.json'), '{bad json');
+    const bad = loadRepoConfig(tmp);
+    assert.ok(bad._warnings[0].includes('Invalid JSON'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

@@ -114,6 +114,9 @@ class ShipEnvController {
     if (root) {
       const repoCfg = loadRepoConfig(root);
       this.services = discoverWorkspaceServices(root, 2);
+      if (repoCfg && Array.isArray(repoCfg._warnings) && repoCfg._warnings.length) {
+        this.output.appendLine(`shipenv.config.json warning(s): ${repoCfg._warnings.join('; ')}`);
+      }
       if (repoCfg && Array.isArray(repoCfg.profiles) && repoCfg.profiles.length) {
         for (const s of this.services) {
           s.profiles = [...new Set([...repoCfg.profiles, ...s.profiles])];

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7
+- **Config Validation (`loadRepoConfig`):** Validates `shipenv.config.json` keys and sanitizes profile names, logging clear warnings to the ShipEnv output channel for invalid JSON, unknown keys, or unsafe profile names instead of silently ignoring them.
+
 ## 0.1.6
 - **Cross-OS Opt-In Build Tool Preflight & Installer (`src/deps.js`):** Checks **only** the tools required by detected project services (`mvn`, `gradle`, `java`, `node`/`npm`, `python` + `python -m build`, `dotnet`, `go`, `docker`, plus Linux/macOS `+x` bit on `./mvnw`/`./gradlew`) both on workspace load (once per session) and right before building — preventing cryptic `ENOENT` failures when `mvn` or another CLI is missing.
 - **Never Silent, Sudo-Safe:** Prompts the user first with **`Install in Terminal`**, **`Copy Command`**, or **`Not Now`**. Opens a visible **ShipEnv Setup** terminal so Ubuntu/Debian/Kali/Fedora/Arch users enter their `sudo` password naturally, and supports macOS (`brew`) and Windows (`winget` / `choco` / `scoop`).

@@ -375,9 +375,23 @@ function loadRepoConfig(workspaceRoot) {
   const file = path.join(workspaceRoot, 'shipenv.config.json');
   if (!fs.existsSync(file)) return null;
   try {
-    return JSON.parse(safeRead(file));
-  } catch {
-    return null;
+    const raw = JSON.parse(safeRead(file));
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const warnings = [];
+    const allowedKeys = new Set(['profiles', 'outputDir', 'defaultProfile', 'skipTestsOnBuild', 'zipFrontend', 'bakeSpringProfile']);
+    for (const k of Object.keys(raw)) {
+      if (!allowedKeys.has(k)) warnings.push(`Unknown config key "${k}"`);
+    }
+    if (Array.isArray(raw.profiles)) {
+      raw.profiles = raw.profiles.map((p) => {
+        const clean = sanitizeProfile(p);
+        if (!clean) warnings.push(`Ignored invalid profile name "${p}"`);
+        return clean;
+      }).filter(Boolean);
+    }
+    return { ...raw, _warnings: warnings };
+  } catch (err) {
+    return { _warnings: [`Invalid JSON in shipenv.config.json: ${err.message}`] };
   }
 }
 
